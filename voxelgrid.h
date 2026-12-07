@@ -174,21 +174,21 @@ void VoxelGrid_Update(VoxelGrid* obj, float deltaTime){
                 (Vector3){obj->position.x + obj->voxels[i]->coordinates.x,
                         obj->position.y,
                         obj->position.z + obj->voxels[i]->coordinates.y};
-                obj->voxels[i]->size.y = MoveToFloat(obj->voxels[i]->size.y, obj->voxels[i]->stretchTarget, 0.01f);
+                obj->voxels[i]->size.y = MoveToFloat(obj->voxels[i]->size.y, obj->voxels[i]->stretchTarget, 0.1f);
                 break;
             case GT_XY:
                 obj->voxels[i]->position = 
                 (Vector3){obj->position.x + obj->voxels[i]->coordinates.x,
                         obj->position.y + obj->voxels[i]->coordinates.y,
                         obj->position.z};
-                obj->voxels[i]->size.z = MoveToFloat(obj->voxels[i]->size.z, obj->voxels[i]->stretchTarget, 0.01f);
+                obj->voxels[i]->size.z = MoveToFloat(obj->voxels[i]->size.z, obj->voxels[i]->stretchTarget, 0.1f);
                 break;
             case GT_YZ:
                 obj->voxels[i]->position = 
                 (Vector3){obj->position.x,
                         obj->position.y + obj->voxels[i]->coordinates.x,
                         obj->position.z + obj->voxels[i]->coordinates.y};
-                obj->voxels[i]->size.x = MoveToFloat(obj->voxels[i]->size.x, obj->voxels[i]->stretchTarget, 0.01f);
+                obj->voxels[i]->size.x = MoveToFloat(obj->voxels[i]->size.x, obj->voxels[i]->stretchTarget, 0.1f);
                 break;
             default: break;
         }   

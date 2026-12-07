@@ -60,7 +60,9 @@ struct Ray r1;
 Color r1Color = GREEN;
 struct Ray voxelRay;
 struct Voxel* rayHitVoxels[30];
-struct Voxel* closestHitVoxel;
+struct Voxel* closestHitVoxel = NULL;
+float closestHitDist = 9999;
+Vector3 closestHitPos = (Vector3){0,0,0};
 
 const int OCTREE_ROOT_SIZE = 8; // octree root size
 const float LEVEL_GRID_CELL_SIZE = 1.0f;
@@ -544,6 +546,7 @@ void MainDraw(){
     switch (GAME_STATE){
         case GS_TEST:
             DrawRay(r1,r1Color);
+            DrawCubeWiresV(closestHitPos, (Vector3){0.1f,0.1f,0.1f}, WHITE);
             break;
         case GS_PLAY:
             Gridpawn_Draw(myGridPawn);
@@ -599,6 +602,7 @@ void MainDraw(){
     DrawText(TextFormat("Cam Target: %0.2f _ %0.2f _ %0.2f", camera.target.x, camera.target.y, camera.target.z), 15, 15*5, 10, BLACK);
     DrawText(TextFormat("Edit Mode: %s", (editMode) ? "ON" : "OFF"), 15, 15*6, 10, BLACK);
     DrawText(TextFormat("Selected Level: %d", levelSelection+1), 15, 15*8, 10, BLACK);
+    DrawText(TextFormat("CHP: %0.2f _ %0.2f _ %0.2f", closestHitPos.x, closestHitPos.y, closestHitPos.z), 15, 15*9, 10, BLACK);
 
     switch(spawnSelection){
         case SS_VOXEL:
@@ -1069,29 +1073,40 @@ void BulletCollision(){
 
 void VoxelSelectionCollision(){
     memset(rayHitVoxels, 0, sizeof(rayHitVoxels));
-    
 
     int numHits = 0;
     Boxtree_GetRayVoxels(r1, boxtreeRoot, rayHitVoxels, &numHits);
 
-    // get closestHitVoxel
     closestHitVoxel = NULL;
-    float closestHitDist;
+    closestHitDist = 9999;
+    
     for (int i = 0; i < numHits; i++){
-        rayHitVoxels[i]->color = (Color){0, 0, 255, 255};
+        //rayHitVoxels[i]->color = (Color){0, 0, 255, 255};
         // First Voxel @TODO
-        // if (closestHitVoxel == NULL){
-        //     closestHitVoxel = rayHitVoxels[i];
-        //     closestHitDist = Vector3Distance(closestHitVoxel->rayHitPoint, r1.position);
-        // } else {
+        if (closestHitVoxel == NULL){
+            closestHitVoxel = rayHitVoxels[i];
+            closestHitDist = Vector3Distance(closestHitVoxel->rayHitPoint, r1.position);
+            closestHitPos = closestHitVoxel->rayHitPoint;
+        } else {
+            float newDist = Vector3Distance(rayHitVoxels[i]->rayHitPoint, r1.position);
+            if (newDist < closestHitDist){
+                closestHitVoxel = rayHitVoxels[i];
+                closestHitDist = Vector3Distance(closestHitVoxel->rayHitPoint, r1.position);
+                closestHitPos = closestHitVoxel->rayHitPoint;
+            }
+        }   
+    }
 
-        //     if (Vector3Distance(closestHitVoxel->rayHitPoint, r1.position) < closestHitDist){
-
-        //     }
-        // }   
+    if (closestHitVoxel != NULL){
+        // "selected"
+        closestHitVoxel->color = (Color){0, 0, 255, 255};
+        // EDIT
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+            closestHitVoxel->stretchTarget += 0.1f;
+        }
+        if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)){
+            closestHitVoxel->stretchTarget -= 0.1f;
+        }
     }
     
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-        SpawnWorldBullet(r1);
-    }
 }

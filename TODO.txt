@@ -2,8 +2,6 @@
 
 + stretch formations (how levels are built from voxels)
   - "test mode" build functions:
-    - reimplement voxel selection
-    - grow/shrink voxels
     - save/load commands
 
 + the schmup needs to feel good, with a tinge of novelty
