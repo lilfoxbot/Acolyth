@@ -22,6 +22,7 @@
 
 #define MOUSE_MOVE_SENSITIVITY 0.001f
 #define WORLD_DEFAULT_LIMIT 100
+#define WORLD_POLY_LIMIT 300
 #define BOXTREE_INITIAL_SIZE 16
 #define HUD_LIMIT 10
 
@@ -93,7 +94,7 @@ struct Console* myConsole;
 struct Pawn* worldPawns[WORLD_DEFAULT_LIMIT];
 struct Bullet* worldBullets[WORLD_DEFAULT_LIMIT];
 int worldBulletCount = 0;
-struct Poly* worldPolys[WORLD_DEFAULT_LIMIT];
+struct Poly* worldPolys[WORLD_POLY_LIMIT];
 
 struct Gridpawn* myGridPawn;
 Vector3 gridpawnStartPos = {-4,2,0};
@@ -214,6 +215,8 @@ void MainInit(){
     for (int i = 0; i < WORLD_DEFAULT_LIMIT; i++){
         worldBullets[i] = Bullet_Construct();
         worldPawns[i] = Pawn_Construct();
+    }
+    for (int i = 0; i < WORLD_POLY_LIMIT; i++){
         worldPolys[i] = Poly_Construct();
     }
     
@@ -295,7 +298,8 @@ void MainInput(){
             }
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE)){
-                ChangeGameState(GS_TEST_PAUSE);
+                //ChangeGameState(GS_TEST_PAUSE);
+                SpawnWorldBullet(r1);
                 break;
             }
 
@@ -388,53 +392,37 @@ void MainUpdate(){
         case GS_PLAY:
             
             // spawn pawn
-            spawnTimer -= DT;
-            if (spawnTimer <= 0){
-                spawnTimer = 3;
-                SpawnWorldPawn(Vector3Add((Vector3){5,2,0}, GetRandomVector(3,0.5f)), PAWN_TEST);
-            }
-            
-            for (int i = 0; i < WORLD_DEFAULT_LIMIT; i++){
+            // spawnTimer -= DT;
+            // if (spawnTimer <= 0){
+            //     spawnTimer = 3;
+            //     SpawnWorldPawn(Vector3Add((Vector3){5,2,0}, GetRandomVector(3,0.5f)), PAWN_TEST);
+            // }
+            for (int i = 0; i < WORLD_POLY_LIMIT; i++){
                 Poly_Update(worldPolys[i], DT);
+            }
+            for (int i = 0; i < WORLD_DEFAULT_LIMIT; i++){
+                
                 Bullet_Update(worldBullets[i], DT);
                 Pawn_Update(worldPawns[i], DT);
             }
 
-            if (IsKeyPressed(KEY_SPACE)){
-                SpawnWorldBullet(myGridPawn->rayRight);
-                //myGridPawn->velocity = Vector3Add(myGridPawn->velocity, (Vector3){(myGridPawn->rayRight.direction.x*-0.002f),0,0});
+            if (IsKeyDown(KEY_SPACE)){
                 SpawnWorldBullet(myGridPawn->rayLeft);
-                //myGridPawn->velocity = Vector3Add(myGridPawn->velocity, (Vector3){(myGridPawn->rayLeft.direction.x*-0.002f),0,0});
+                myGridPawn->velocity.x = -0.02;
             }
             
-            // left arm
-            if (IsKeyPressed(KEY_A)){
-                myGridPawn->aimTargetL = Vector3Add(myGridPawn->aimTargetL, (Vector3){0,0,-0.5f});
+            // gridpawn move
+            if (IsKeyDown(KEY_A)){
+                myGridPawn->position.z -= myGridPawn->strafeSpeed;
             }
-            if (IsKeyPressed(KEY_D)){
-                myGridPawn->aimTargetL = Vector3Add(myGridPawn->aimTargetL, (Vector3){0,0,0.5f});
+            if (IsKeyDown(KEY_D)){
+                myGridPawn->position.z += myGridPawn->strafeSpeed;
             }
-            if (IsKeyPressed(KEY_W)){
-                myGridPawn->aimTargetL = Vector3Add(myGridPawn->aimTargetL, (Vector3){0,0.5f,0});
+            if (IsKeyDown(KEY_W)){
+                myGridPawn->position.y += myGridPawn->strafeSpeed;
             }
-            if (IsKeyPressed(KEY_S)){
-                myGridPawn->aimTargetL = Vector3Add(myGridPawn->aimTargetL, (Vector3){0,-0.5f,0});
-            }
-            
-            // right arm
-            // set default pos, then add
-            myGridPawn->rayRight.direction = (Vector3){5,0,2};
-            if (IsKeyDown(KEY_LEFT)){
-                myGridPawn->rayRight.direction = Vector3Add(myGridPawn->rayRight.direction, (Vector3){0,0,-1});
-            }
-            if (IsKeyDown(KEY_RIGHT)){
-                myGridPawn->rayRight.direction = Vector3Add(myGridPawn->rayRight.direction, (Vector3){0,0,1});
-            }
-            if (IsKeyDown(KEY_UP)){
-                myGridPawn->rayRight.direction = Vector3Add(myGridPawn->rayRight.direction, (Vector3){0,1,0});
-            }
-            if (IsKeyDown(KEY_DOWN)){
-                myGridPawn->rayRight.direction = Vector3Add(myGridPawn->rayRight.direction, (Vector3){0,-1,0});
+            if (IsKeyDown(KEY_S)){
+                myGridPawn->position.y -= myGridPawn->strafeSpeed;
             }
             
             // PAUSE
@@ -519,7 +507,7 @@ void MainDraw(){
     UpdateBackground();
     BeginMode3D(camera); // =====================================================
     
-    DrawSphere((Vector3){ 500.0f, 20.0f, 0 }, 10.0f, WHITE);
+    DrawSphere((Vector3){ 500.0f, 0, 0 }, 10.0f, WHITE);
     
     if (myDebug){
         // world origin
@@ -1081,7 +1069,6 @@ void VoxelSelectionCollision(){
     closestHitDist = 9999;
     
     for (int i = 0; i < numHits; i++){
-        //rayHitVoxels[i]->color = (Color){0, 0, 255, 255};
         // First Voxel @TODO
         if (closestHitVoxel == NULL){
             closestHitVoxel = rayHitVoxels[i];

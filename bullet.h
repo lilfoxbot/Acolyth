@@ -61,9 +61,9 @@ Vector3 GetRandomSpherePoint(int range, float multiplier, float scale){
 void UpdateBulletPoly(BulletPoly* poly){
     // get points for a triangle that shares centroid with bullet
     // get normal from center
-    poly->A = GetRandomSpherePoint(5, 1, 0.05f);
+    poly->A = GetRandomSpherePoint(4, 1, 0.05f);
     // get a perpendicular point (dot product)
-    Vector3 rand_vec = GetRandomSpherePoint(5, 1, 0.05f);
+    Vector3 rand_vec = GetRandomSpherePoint(4, 1, 0.05f);
     float dot = Vector3DotProduct(poly->A, rand_vec);
     // unit tangent vector
     Vector3 utv = {rand_vec.x - dot * poly->A.x,

@@ -15,11 +15,10 @@ typedef struct Gridpawn{
     float moveVector;
     float targetVector;
 
-    bool moving;
-    float moveSpeed;
-    float accel;
-    float accelRate;
-    float drag;
+    float strafeSpeed;
+    float fallAccel;
+    float fallSpeed;
+    float fallSpeedCap;
 
     float height;
     float width;
@@ -45,8 +44,11 @@ Gridpawn* Gridpawn_Construct(){
     obj->position = (Vector3){0,0,0};
     obj->velocity = (Vector3){0,0,0};
     obj->targetPos = (Vector3){0,0,0};
-    obj->accelRate = 0.001f;
-    obj->drag = 0.0005;
+
+    obj->strafeSpeed = 0.035f;
+    obj->fallAccel = 0.00001f;
+    obj->fallSpeed = 0;
+    obj->fallSpeedCap = 0.0002f;
 
     obj->bb.min = (Vector3){0,0,0};
     obj->bb.max = (Vector3){0,0,0};
@@ -84,7 +86,13 @@ void Gridpawn_Destroy(Gridpawn* obj){
 void Gridpawn_Update(Gridpawn* obj, float deltaTime){
     if (!obj->isActive) return;
 
+    // fall, clamp forward/backward speed
+    obj->fallSpeed += obj->fallAccel;
+    if (obj->fallSpeed > obj->fallSpeedCap) obj->fallSpeed = obj->fallSpeedCap;
+    
+    obj->velocity.x += obj->fallSpeed;
     obj->position = Vector3Add(obj->position, obj->velocity);
+
     obj->bb.min = (Vector3){obj->position.x - obj->width / 2,
                             obj->position.y - obj->height / 2,
                             obj->position.z - obj->width / 2};
@@ -95,20 +103,12 @@ void Gridpawn_Update(Gridpawn* obj, float deltaTime){
     
     obj->rayLeft.position = Vector3Add(obj->position, (Vector3){0, -0.1f, -0.1f});
     obj->rayRight.position = Vector3Add(obj->position, (Vector3){0, -0.1f, 0.1f});
-    // drag
-    obj->velocity = Vector3Lerp(obj->velocity, (Vector3){0,0,0}, obj->drag);
-
-    // lerp arm to target
-    obj->rayLeft.direction = Vector3Lerp(obj->rayLeft.direction, obj->aimTargetL, obj->aimSpeed);
     
 }
 
 void Gridpawn_Reset(Gridpawn* obj){
     obj->position = (Vector3){-4,2,0};
     obj->targetPos = (Vector3){-4,2,0};
-    obj->moveSpeed = 0.01f;
-    obj->accel = 0.0001f;
-    obj->drag = 0.015;
 
     obj->bb.min = (Vector3){0,0,0};
     obj->bb.max = (Vector3){0,0,0};

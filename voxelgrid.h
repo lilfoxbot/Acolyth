@@ -37,6 +37,31 @@ typedef struct Voxel {
     
 } Voxel;
 
+typedef struct VoxelGrid{
+    bool isActive;
+    GridType gridtype;
+
+    Vector3 position;
+    Vector3 targetPosition;
+    float lerpSpeed;
+    Vector3 velocity;
+
+    int voxelCount;
+    struct Voxel* voxels[200];
+
+} VoxelGrid;
+
+typedef struct VoxelChunk{
+    bool isActive;
+
+    Vector3 position;
+
+    struct VoxelGrid* voxelGrids[4];
+
+} VoxelChunk;
+
+// #VOXEL functions
+
 Voxel* Voxel_Construct(Vector3 position, Vector2 coordinates) {
     Voxel* voxel = (Voxel*)malloc(sizeof(Voxel));
     voxel->position = position;
@@ -90,21 +115,7 @@ void Voxel_Destroy(Voxel* voxel){
     voxel->isActive = false;
 }
 
-// #GRID
-
-typedef struct VoxelGrid{
-    bool isActive;
-    GridType gridtype;
-
-    Vector3 position;
-    Vector3 targetPosition;
-    float lerpSpeed;
-    Vector3 velocity;
-
-    int voxelCount;
-    struct Voxel* voxels[200];
-
-} VoxelGrid;
+// #GRID functions
 
 VoxelGrid* VoxelGrid_Construct(int length, int width, GridType gridtype){
     VoxelGrid* obj = (VoxelGrid*)malloc(sizeof(VoxelGrid));
@@ -191,7 +202,8 @@ void VoxelGrid_Update(VoxelGrid* obj, float deltaTime){
                 obj->voxels[i]->size.x = MoveToFloat(obj->voxels[i]->size.x, obj->voxels[i]->stretchTarget, 0.1f);
                 break;
             default: break;
-        }   
+        }
+        if (obj->voxels[i]->stretchTarget < 0.1f) obj->voxels[i]->stretchTarget = 0.1f;
 
         obj->voxels[i]->bb.min = Vector3Add(obj->voxels[i]->position,
             (Vector3){-obj->voxels[i]->size.x/2, -obj->voxels[i]->size.y/2, -obj->voxels[i]->size.z/2});
@@ -213,4 +225,38 @@ void VoxelGrid_Draw(VoxelGrid* obj){
     for (int i = 0; i < obj->voxelCount; i++){
         Voxel_Draw(obj->voxels[i]);
     }
+}
+
+// #CHUNK Functions
+
+VoxelChunk* VoxelChunk_Construct(Vector3 position){
+    VoxelChunk* obj = (VoxelChunk*)malloc(sizeof(VoxelChunk));
+
+    // UP
+    obj->voxelGrids[0] = VoxelGrid_Construct(5, 5, GT_XZ);
+    // DOWN
+    obj->voxelGrids[1] = VoxelGrid_Construct(5, 5, GT_XZ);
+    // LEFT
+    obj->voxelGrids[2] = VoxelGrid_Construct(5, 5, GT_XY);
+    // RIGHT
+    obj->voxelGrids[3] = VoxelGrid_Construct(5, 5, GT_XY);
+
+    return obj;
+}
+
+VoxelChunk* VoxelChunk_Update(VoxelChunk* obj, float deltaTime){
+
+    // UP
+    obj->voxelGrids[0]->targetPosition = Vector3Add(obj->position, (Vector3){0,2.5f,0});
+    VoxelGrid_Update(obj->voxelGrids[0], deltaTime);
+    // DOWN
+    obj->voxelGrids[1]->targetPosition = Vector3Add(obj->position, (Vector3){0,-2.5f,0});
+    VoxelGrid_Update(obj->voxelGrids[1], deltaTime);
+    // LEFT
+    obj->voxelGrids[2]->targetPosition = Vector3Add(obj->position, (Vector3){0,-2.5f,0});
+    VoxelGrid_Update(obj->voxelGrids[2], deltaTime);
+    // RIGHT
+    obj->voxelGrids[3]->targetPosition = Vector3Add(obj->position, (Vector3){0,2.5f,0});
+    VoxelGrid_Update(obj->voxelGrids[3], deltaTime);
+
 }

@@ -1,32 +1,44 @@
-=== STUFFS ===
+===: STUFFS
 
-+ stretch formations (how levels are built from voxels)
-  - "test mode" build functions:
-    - save/load commands
++ Voxel Grid Chunks (voxelchunk.h)
+  - Chunks need to be made up up of 4 grids
+  - When chunk spawns, slides into position
+  - as player falls, new chunks need to be spawned ahead
+  - first chunk gets despawned
 
-+ the schmup needs to feel good, with a tinge of novelty
-  - crosshair "lands" on target with aimray
++ When ORB is reached, Level ends
+  - change to "transition" state
+
++ Schmup
   - player fires "stream" of bullets
-  - because it's a stream, bullets needs to be a bit simpler looking
-  - if target is spotted, bullets are fired automatically
-  - instead of "fire" button, "lock" button
+  - because it's a stream, bullets need to look simple
+  - downwell reloading?
+
++ tile painter (in test mode)
++ color pipette (display color of selected tile)
 
 + console/button commands with arguments
   - likely will test levels with this "/level 3"
 
-=== NOTES === 
+===: NOTES
+
++ Downwell, but forward?
+  - constantly "fall" forward
+  - "bounce" off of objects/voxels
+  - shoot to delay fall
 
 + inspiration
-  - tempest (1981)
+  - Downwell
+  - Tempest (1981)
   - CONTRA
   - Star Fox
 
-=== NEW ENVIRONMENT SETUP ===
+===: NEW ENVIRONMENT SETUP
 
-1 - install raylib
+1: install raylib
 
-2 - add to ENV PATH variable:
-C:\raylib\w64devkit\bin
+2: add to ENV PATH variable:
+  C:\raylib\w64devkit\bin
 
-3 - Fix build path in tasks.json:
-tasks.json > tasks > windows > command -> "C:/raylib/w64devkit/bin/mingw32-make.exe" instead of "mingw32-make.exe"
+3: Fix build path in tasks.json:
+  tasks.json > tasks > windows > command -> "C:/raylib/w64devkit/bin/mingw32-make.exe" instead of "mingw32-make.exe"
